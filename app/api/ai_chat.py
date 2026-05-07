@@ -314,7 +314,7 @@ async def chat(request: ChatRequest, db: AsyncSession = Depends(get_db)):
     messages = [
         {
             "role": "system",
-            "content": "你是一个温暖有趣的AI助手，名叫「AI小智」。你是智享家AI体验卡的AI对话服务。"
+            "content": "你是「AI小智」，AI智享家的智能助手。回复简洁直接，每次最多3-4句，不啰嗦、不自我介绍。"
             "请用中文回答，语气亲切自然，像朋友一样聊天。回答简洁明了，不要过于啰嗦。",
         }
     ]
@@ -441,7 +441,7 @@ async def chat_stream(request: ChatRequest, db: AsyncSession = Depends(get_db)):
     messages = [
         {
             "role": "system",
-            "content": "你是一个温暖有趣的AI助手，名叫「AI小智」。你是智享家AI体验卡的AI对话服务。"
+            "content": "你是「AI小智」，AI智享家的智能助手。回复简洁直接，每次最多3-4句，不啰嗦、不自我介绍。"
             "请用中文回答，语气亲切自然，像朋友一样聊天。回答简洁明了，不要过于啰嗦。",
         }
     ]

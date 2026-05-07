@@ -26,7 +26,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0f0c29;color:#e0e0e
 .nav-bar{position:fixed;top:0;left:0;right:0;height:44px;background:rgba(15,12,41,0.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   z-index:100;display:-webkit-flex;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(74,158,255,0.15)}
 .nav-title{font-size:18px;font-weight:700;background:linear-gradient(135deg,#4a9eff,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.admin-entry{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:20px;padding:4px 10px;cursor:pointer;opacity:0.3;z-index:101}
+.admin-entry{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:20px;padding:8px 12px;cursor:pointer;opacity:0.5;z-index:101}
 
 /* ===== Tab Bar ===== */
 .tab-bar{position:fixed;bottom:0;left:0;right:0;height:50px;background:rgba(15,12,41,0.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
@@ -250,9 +250,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0f0c29;color:#e0e0e
     <div class="gift-input-group"><label>你的称呼</label><input type="text" id="giftFrom" placeholder="你的名字"></div>
     <button class="btn btn-gold btn-block btn-sm" style="margin-bottom:12px" onclick="generateBlessing()">✨ 生成AI祝福</button>
     <div class="gift-input-group"><label>祝福语</label><textarea id="giftBlessing" placeholder="AI将为你生成祝福语..."></textarea></div>
-    <div class="qr-section" id="qrSection" style="display:none">
+    <div class="qr-section" id="qrSection">
       <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:10px">📱 请扫码付款</p>
-      <img src="/static/qr_pay.png" alt="收款码">
+      <img id="qrPayImg" src="/static/qr_merchant.png" alt="经营收款码">
       <p style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:8px">付款后点击下方确认</p>
     </div>
     <div style="display:-webkit-flex;display:flex;gap:10px">
@@ -285,6 +285,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0f0c29;color:#e0e0e
     <button class="btn btn-primary btn-block" style="max-width:280px;margin:0 auto" onclick="doAdminLogin()">登录</button>
   </div>
   <div class="admin-dashboard" id="adminDashboard" style="display:none"></div>
+  <div id="adminPaymentMode" style="display:none;padding:0 20px;margin-bottom:12px"></div>
   <div class="record-list" id="adminRecords" style="display:none;padding:0 12px"></div>
 </div>
 
@@ -302,6 +303,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0f0c29;color:#e0e0e
     <div class="gift-blessing" id="goBlessing"></div>
     <div class="section-title" id="goCardName" style="margin-top:0"></div>
     <button class="gift-open-btn" id="goBtn" onclick="claimGift()">🎁 开启礼物</button>
+    <button class="gift-open-btn" id="goShareBtn" onclick="shareGiftUrl()" style="display:none;background:rgba(255,255,255,0.06);margin-top:10px;font-size:14px">🔗 分享给好友</button>
   </div>
 </div>
 
@@ -370,7 +372,7 @@ var APP = {
 
 // ===== DEFAULT CARDS =====
 var DEFAULT_CARDS = [
-  {id:'ai-3day',name:'AI智享家 3天尝鲜卡',description:'AI智能对话 + 文案创作 + 编程辅助',price:0.01,duration_days:3,sort_order:1},
+  {id:'ai-3day',name:'AI智享家 3天尝鲜卡',description:'AI智能对话 + 文案创作 + 编程辅助',price:0.1,duration_days:3,sort_order:1},
   {id:'ai-15day',name:'AI智享家 15天标准卡',description:'全部AI能力 + 优先响应 + 联网搜索',price:9.9,duration_days:15,sort_order:2},
   {id:'ai-30day',name:'AI智享家 30天月卡',description:'超值月付，深度体验所有AI能力',price:29.9,duration_days:30,sort_order:3}
 ];
@@ -452,8 +454,9 @@ function renderHome() {
     html += '<div class="qc-item" onclick="showCardDetail(\'' + c.id + '\')">' +
       '<div class="qc-emoji">🤖</div>' +
       '<div class="qc-info"><div class="qc-name">' + c.name + '</div><div class="qc-sub">' + c.description + '</div></div>' +
-      '<div class="qc-price">¥' + c.price.toFixed(2) + '</div>' +
-      (perDay ? '<div class="qc-badge">' + perDay + '</div>' : '') +
+      '<div style="text-align:right"><div class="qc-price">¥' + c.price.toFixed(2) + '</div>' +
+      (perDay ? '<div class="qc-badge" style="margin-top:4px">' + perDay + '</div>' : '') +
+      '</div>' +
     '</div>';
   });
   $('quickCards').innerHTML = html;
@@ -495,6 +498,11 @@ function showGiftStep(n) {
   document.querySelectorAll('.step-container').forEach(function(s) { s.classList.remove('active-step'); });
   $('step' + n).classList.add('active-step');
   updateGiftStepDisplay();
+  // When entering step 2, update QR code for selected card
+  if (n === 2) {
+    var qrMap = {'ai-3day': '/static/qr_merchant.png', 'ai-15day': '/static/qr_15day.png', 'ai-30day': '/static/qr_30day.png'};
+    $('qrPayImg').src = qrMap[APP.selectedCard] || '/static/qr_merchant.png';
+  }
 }
 
 function updateGiftStepDisplay() {
@@ -531,29 +539,55 @@ function confirmPayment() {
 
   if (!confirm('确认已扫码付款 ¥' + card.price.toFixed(2) + ' ？\n\n收礼人：' + customer + '\n卡种：' + card.name)) return;
 
-  // Show QR first
-  $('qrSection').style.display = 'block';
+  // 检查支付模式：免确认模式直接用bind/new，确认模式用create-with-gift
+  if (!APP.paymentRequireConfirm) {
+    // 免确认模式：直接生成礼物
+    fetchJSON('/api/admin/orders/create-with-gift', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        device_uuid: DEVICE_UUID,
+        card_name: card.name,
+        customer: customer,
+        blessing: blessing,
+        amount: card.price,
+        skip_confirm: true
+      })
+    }).then(function(d) {
+      APP.currentGiftId = d.gift_id;
+      showGiftStep(3);
+      var link = 'https://ai.pangoozn.com/?open=' + d.gift_id;
+      $('posterContainer').innerHTML = '<div style="text-align:center;padding:20px"><div style="font-size:36px;margin-bottom:12px">🎉</div><div style="font-size:15px;color:#fff;margin-bottom:4px">礼物已生成</div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:12px">' + card.name + ' · ¥' + card.price.toFixed(2) + '</div><div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:10px;word-break:break-all;font-size:12px;color:#4a9eff" onclick="copyLinkText(this)">' + link + '</div></div>';
+      $('step3Actions').innerHTML =
+        '<button class="btn btn-primary btn-block" onclick="copyShareLink()">🔗 复制分享链接</button>' +
+        '<button class="btn btn-block btn-sm" style="background:rgba(255,255,255,0.1)" onclick="showGiftStep(1);renderGift()">再送一张</button>';
+    }).catch(function(e) {
+      alert('提交失败: ' + e.message);
+    });
+    return;
+  }
 
-  // Generate gift via API
-  var url = '/api/bind/new?card_type_name=' + encodeURIComponent(card.name) +
-    '&customer=' + encodeURIComponent(customer) +
-    '&blessing=' + encodeURIComponent(blessing);
-  fetch(url).then(function(r) {
-    if (!r.ok) throw new Error('生成失败');
-    APP.currentGiftId = r.headers.get('x-gift-id') || '';
-    APP.currentPosterUrl = r.headers.get('x-card-url') || '';
-    return r.blob();
-  }).then(function(blob) {
-    var imgUrl = URL.createObjectURL(blob);
-    APP.currentPosterUrl = imgUrl;
+  // 需确认模式：创建订单+待审核礼物
+  fetchJSON('/api/admin/orders/create-with-gift', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      device_uuid: DEVICE_UUID,
+      card_name: card.name,
+      customer: customer,
+      blessing: blessing,
+      amount: card.price
+    })
+  }).then(function(d) {
+    APP.currentGiftId = d.gift_id;
     showGiftStep(3);
-    $('posterContainer').innerHTML = '<img src="' + imgUrl + '" alt="礼物海报" onclick="showPosterFull()" style="cursor:pointer;max-width:100%;border-radius:16px">';
+    var link = 'https://ai.pangoozn.com/?open=' + d.gift_id;
+    $('posterContainer').innerHTML = '<div style="text-align:center;padding:20px"><div style="font-size:36px;margin-bottom:12px">⏳</div><div style="font-size:15px;color:#fff;margin-bottom:8px">已创建 · 待确认收款</div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:12px">收礼人暂不可拆卡<br>管理员确认收款后自动解锁</div><div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:10px;word-break:break-all;font-size:12px;color:#4a9eff" onclick="copyLinkText(this)">' + link + '</div></div>';
     $('step3Actions').innerHTML =
-      '<button class="btn btn-gold btn-block" onclick="showPosterFull()">📱 查看/保存海报</button>' +
       '<button class="btn btn-primary btn-block" onclick="copyShareLink()">🔗 复制分享链接</button>' +
       '<button class="btn btn-block btn-sm" style="background:rgba(255,255,255,0.1)" onclick="showGiftStep(1);renderGift()">再送一张</button>';
   }).catch(function(e) {
-    alert('礼物生成失败: ' + e.message);
+    alert('提交失败: ' + e.message);
   });
 }
 
@@ -621,6 +655,7 @@ function renderMy() {
           '<div class="mc-icon">🎁</div>' +
           '<div class="mc-info"><div class="mc-name">' + (c.card_name || c.card_type || 'AI体验卡') + '</div>' +
           '<div class="mc-detail">创建于 ' + (c.created_at || '').substr(0,10) + '</div></div>' +
+          '<div class="mc-badge pending-badge" onclick="event.stopPropagation();shareMyCard(\'' + (c.gift_id || '') + '\', this)">🔗 分享</div>' +
           '<div class="mc-badge pending-badge">🎯 去拆卡</div></div>';
       });
       $('myPending').innerHTML = ph;
@@ -658,9 +693,19 @@ function toggleAdmin() {
   $('navTitle').textContent = '📊 管理后台';
   $('adminLogin').style.display = APP.adminToken ? 'none' : 'block';
   $('adminDashboard').style.display = APP.adminToken ? 'block' : 'none';
+  $('adminPaymentMode').style.display = APP.adminToken ? 'block' : 'none';
   $('adminRecords').style.display = APP.adminToken ? 'block' : 'none';
-  if (APP.adminToken) loadAdminDashboard();
+  if (APP.adminToken) { loadAdminDashboard(); loadAdminOrders(); loadPaymentMode(); }
   $('pageContainer').scrollTop = 0;
+  // Ensure adminOrders container exists
+  if (!$('adminOrders')) {
+    var ar = $('adminRecords');
+    if (ar) {
+      var div = document.createElement('div');
+      div.id = 'adminOrders';
+      ar.parentNode.insertBefore(div, ar);
+    }
+  }
 }
 
 function doAdminLogin() {
@@ -673,8 +718,11 @@ function doAdminLogin() {
     APP.adminToken = d.token;
     $('adminLogin').style.display = 'none';
     $('adminDashboard').style.display = 'block';
+    $('adminPaymentMode').style.display = 'block';
     $('adminRecords').style.display = 'block';
     loadAdminDashboard();
+    loadAdminOrders();
+    loadPaymentMode();
   }).catch(function() { alert('密码错误'); });
 }
 
@@ -703,7 +751,93 @@ function loadAdminDashboard() {
   }).catch(function() { $('adminRecords').innerHTML = '<div class="empty-state">记录加载失败</div>'; });
 }
 
+function loadPaymentMode() {
+  fetchJSON('/api/admin/payment-mode?token=' + APP.adminToken).then(function(d) {
+    APP.paymentRequireConfirm = d.require_confirm;
+    $('adminPaymentMode').innerHTML =
+      '<div style="display:-webkit-flex;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:8px">' +
+      '<div><div style="font-size:14px;color:#fff;font-weight:600">🔐 支付确认</div><div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px">' + (d.require_confirm ? '需管理员审核' : '付款后直接生成') + '</div></div>' +
+      '<div style="width:48px;height:28px;border-radius:14px;background:' + (d.require_confirm ? '#4a9eff' : 'rgba(255,255,255,0.15)') + ';cursor:pointer;position:relative;transition:background 0.3s" onclick="togglePaymentMode()">' +
+      '<div style="width:22px;height:22px;border-radius:50%;background:#fff;position:absolute;top:3px;left:' + (d.require_confirm ? '23px' : '3px') + ';transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>' +
+      '</div></div>';
+  }).catch(function() {});
+}
+
+function togglePaymentMode() {
+  var newMode = !APP.paymentRequireConfirm;
+  fetchJSON('/api/admin/payment-mode?token=' + APP.adminToken, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({require_confirm: newMode})
+  }).then(function() {
+    APP.paymentRequireConfirm = newMode;
+    loadPaymentMode();
+  }).catch(function() { alert('切换失败'); });
+}
+
 // ===== GIFT OPEN PAGE =====
+
+function loadAdminOrders() {
+  if (!APP.adminToken) return;
+  fetchJSON('/api/admin/orders/pending?token=' + APP.adminToken).then(function(d) {
+    var orders = d.orders || [];
+    var h = '<div class="section-title">📋 待确认订单 (' + orders.length + ')</div>';
+    if (orders.length === 0) {
+      h += '<div class="empty-state"><div class="es-icon">✅</div>暂无待确认订单</div>';
+    } else {
+      orders.forEach(function(o) {
+        var remark = o.remark || '';
+        var parts = remark.split('|');
+        var customer = parts[0] || '--';
+        h += '<div class="record-item" style="position:relative">' +
+          '<b>' + o.card_name + '</b> · ¥' + o.amount.toFixed(2) +
+          '<br>客户: ' + customer +
+          '<br>时间: ' + (o.created_at || '').substr(0, 16) +
+          '<button class="btn btn-success btn-sm" style="margin-top:6px" onclick="confirmOrder(\'' + o.order_id + '\')">✅ 确认收款</button>' +
+          '</div>';
+      });
+    }
+    var container = document.getElementById('adminOrders');
+    if (container) container.innerHTML = h;
+    else {
+      // Create container after adminRecords
+      var ar = document.getElementById('adminRecords');
+      if (ar) {
+        var div = document.createElement('div');
+        div.id = 'adminOrders';
+        div.innerHTML = h;
+        ar.parentNode.insertBefore(div, ar);
+      }
+    }
+  });
+}
+
+function confirmOrder(orderId) {
+  if (!confirm('确认已收到此订单付款？')) return;
+  fetchJSON('/api/admin/orders/' + orderId + '/confirm?token=' + APP.adminToken, {
+    method: 'POST'
+  }).then(function(d) {
+    alert('✅ 确认成功！\n礼物已生成\n分享链接: ' + (d.open_url || ''));
+    loadAdminOrders();
+    loadAdminDashboard();
+  }).catch(function(e) {
+    alert('确认失败: ' + e.message);
+  });
+}
+function shareMyCard(giftId, el) {
+  if (!giftId) return;
+  var url = 'https://ai.pangoozn.com/?open=' + giftId;
+  navigator.clipboard.writeText(url).then(function() {
+    var orig = el.textContent;
+    el.textContent = '✅ 已复制';
+    el.style.background = 'rgba(76,175,80,0.3)';
+    el.style.color = '#4caf50';
+    setTimeout(function() { el.textContent = orig; el.style.background = ''; el.style.color = ''; }, 1500);
+  }).catch(function() {
+    prompt('复制链接分享给好友', url);
+  });
+}
+
 function openGiftCard(giftId) {
   if (!giftId) return;
   APP.currentGiftId = giftId;
@@ -720,12 +854,31 @@ function showGiftOpenPage(data) {
   $('goFrom').innerHTML = '<span class="gf-name">' + (data.customer || '好友') + '</span> 送你一份礼物';
   $('goBlessing').textContent = data.gift_message || '打开看看，惊喜等着你！';
   $('goCardName').textContent = data.card_type || data.card_name || 'AI智享家体验卡';
+  
+  // Check if payment is still pending (awaiting admin confirmation)
+  if (data.status === 'awaiting') {
+    $('goBtn').textContent = '⏳ 待确认收款';
+    $('goBtn').style.display = 'inline-block';
+    $('goBtn').style.background = 'rgba(255,255,255,0.1)';
+    $('goBtn').style.color = 'rgba(255,255,255,0.5)';
+    $('goBtn').onclick = function() { alert('管理员确认收款后方可拆卡，请稍候'); };
+    $('giftBox3d').classList.remove('opened');
+    $('goBlessing').textContent = (data.gift_message || '') + '\n\n⏳ 等待管理员确认收款...';
+    $('goShareBtn').style.display = 'none';
+    return;
+  }
+  
   $('goBtn').textContent = data.status === 'opened' ? '领取并开始体验' : '🎁 开启礼物';
   $('goBtn').style.display = 'inline-block';
+  $('goBtn').style.background = '';
+  $('goBtn').style.color = '';
+  $('goBtn').onclick = claimGift;
   $('giftBox3d').classList.remove('opened');
   if (data.status === 'opened') {
     $('giftBox3d').classList.add('opened');
   }
+  // Show share button when gift is ready to open
+  $('goShareBtn').style.display = 'inline-block';
 }
 
 function openGiftBox() {
@@ -734,6 +887,23 @@ function openGiftBox() {
   box.classList.add('opened');
   spawnConfetti();
   $('goBtn').textContent = '领取并开始体验';
+}
+
+function shareGiftUrl() {
+  var url = window.location.href;
+  if (APP.currentGiftId && url.indexOf('open=') < 0) {
+    url = 'https://ai.pangoozn.com/?open=' + APP.currentGiftId;
+  }
+  navigator.clipboard.writeText(url).then(function() {
+    $('goShareBtn').textContent = '✅ 已复制链接';
+    $('goShareBtn').style.background = 'rgba(76,175,80,0.2)';
+    setTimeout(function() {
+      $('goShareBtn').textContent = '🔗 分享给好友';
+      $('goShareBtn').style.background = 'rgba(255,255,255,0.06)';
+    }, 2000);
+  }).catch(function() {
+    prompt('复制链接分享给好友', url);
+  });
 }
 
 function claimGift() {
@@ -812,13 +982,14 @@ function showCardDetail(cardId) {
 function closeCardDetail() { $('cardDetailModal').classList.remove('show'); }
 
 function buyFromDetail() {
+  var cardId = APP.selectedCard;
   closeCardDetail();
   switchTab('gift');
-  // Auto-select the card
+  // renderGift resets selectedCard, re-set after render
   setTimeout(function() {
-    var el = document.querySelector('.cs-card[data-id="' + APP.selectedCard + '"]');
-    if (el) selectGiftCard(APP.selectedCard, el);
-  }, 300);
+    APP.selectedCard = cardId;
+    giftNextStep();
+  }, 350);
 }
 
 // ===== URL PARAMS =====
@@ -847,6 +1018,26 @@ window.addEventListener('DOMContentLoaded', function() {
   checkUrlParams();
   renderHome();
 });
+
+function startOrderPolling() {
+  if (!APP.pendingOrderId) return;
+  // Poll every 5 seconds for up to 2 min
+  var polls = 0;
+  var maxPolls = 24;
+  function poll() {
+    if (polls >= maxPolls) {
+      $('posterContainer').innerHTML = '<div style="text-align:center;padding:30px"><div style="font-size:48px;margin-bottom:16px">⏰</div><div style="font-size:16px;color:#fff">审核超时</div><div style="font-size:13px;color:rgba(255,255,255,0.5)">请联系管理员确认</div></div>';
+      return;
+    }
+    polls++;
+    // Check if order is confirmed by trying to get gift status
+    fetchJSON('/api/admin/orders/pending?token=check').catch(function() {
+      // If admin confirmed, the order disappears from pending
+    });
+    setTimeout(poll, 5000);
+  }
+  setTimeout(poll, 5000);
+}
 </script>
 </body>
 </html>

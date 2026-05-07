@@ -124,12 +124,14 @@ async def bind_new_card(
             font_subtitle = None
             font_blessing = None
             font_small = None
+            FONT_PATH = None
             for fp in font_paths:
                 try:
                     font_brand = ImageFont.truetype(fp, 56)
                     font_subtitle = ImageFont.truetype(fp, 24)
                     font_blessing = ImageFont.truetype(fp, 30)
                     font_small = ImageFont.truetype(fp, 20)
+                    FONT_PATH = fp
                     break
                 except (IOError, OSError):
                     continue
@@ -202,19 +204,32 @@ async def bind_new_card(
             # ==== 底部信息：卡种名标签 + 有效期 ====
             tag_y = sep_y + 52
             # 卡种名小标签（带圆角背景）
-            bbox = draw.textbbox((0, 0), card_type_name, font=font_small)
+            # 用更小的字体避免长名字被截断
+            tag_font = ImageFont.truetype(FONT_PATH, 16) if FONT_PATH else font_small
+            bbox = draw.textbbox((0, 0), card_type_name, font=tag_font)
             tw = bbox[2] - bbox[0]
             tag_bg_w = tw + 24
             tag_bg_x = (poster_w - tag_bg_w) // 2
             draw.rounded_rectangle(
-                [tag_bg_x, tag_y - 5, tag_bg_x + tag_bg_w, tag_y + 22],
+                [tag_bg_x, tag_y - 4, tag_bg_x + tag_bg_w, tag_y + 20],
                 radius=14, fill=(74, 158, 255, 25), outline=(74, 158, 255, 50), width=1
             )
             draw.text(((poster_w - tw) // 2, tag_y), card_type_name,
-                      fill=(74, 158, 255, 200), font=font_small)
+                      fill=(74, 158, 255, 200), font=tag_font)
 
+            # 价格（大字醒目）
+            if ct and ct.price:
+                price_y = tag_y + 42
+                price_text = "¥" + str(ct.price)
+                bbox = draw.textbbox((0, 0), price_text, font=font_brand)
+                tw = bbox[2] - bbox[0]
+                draw.text(((poster_w - tw) // 2, price_y), price_text,
+                          fill=(255, 215, 0, 220), font=font_brand)
+                # 价格下方空一行
+                tag_y = price_y + 20  # 给价格下面留更多空隙
+            
             # 有效期
-            expire_y = tag_y + 42
+            expire_y = tag_y + 48
             expire_text = f"有效期至: {(datetime.now(timezone.utc) + timedelta(days=30)).strftime('%Y-%m-%d')}"
             bbox = draw.textbbox((0, 0), expire_text, font=font_small)
             tw = bbox[2] - bbox[0]
