@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>🎁 幸运拆卡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;
+  background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;color:#fff
+}
+.card-wrap{
+  position:relative;width:300px;height:420px;
+  -webkit-perspective:1000px;perspective:1000px;
+  margin:20px auto;cursor:pointer
+}
+.card-inner{
+  position:relative;width:100%;height:100%;
+  -webkit-transition:-webkit-transform 0.8s cubic-bezier(0.4,0,0.2,1);
+  transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d
+}
+.card-inner.flipped{
+  -webkit-transform:rotateY(180deg);transform:rotateY(180deg)
+}
+.card-face{
+  position:absolute;width:100%;height:100%;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px
+}
+.front{
+  background:linear-gradient(145deg,#d42929,#a02020);
+  border:3px solid #ffd700
+}
+.front .big-emoji{font-size:80px;margin-bottom:15px}
+.front h2{font-size:22px;letter-spacing:2px;margin-bottom:8px;text-align:center}
+.front .tip{
+  position:absolute;bottom:40px;font-size:14px;color:#ffd700;
+  -webkit-animation:bounce 1.5s infinite;animation:bounce 1.5s infinite
+}
+@-webkit-keyframes bounce{
+  0%,100%{-webkit-transform:translateY(0);opacity:0.7}
+  50%{-webkit-transform:translateY(-8px);opacity:1}
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0);opacity:0.7}
+  50%{transform:translateY(-8px);opacity:1}
+}
+.back{
+  background:linear-gradient(145deg,#1a1a4e,#2d2d6b);
+  border:3px solid #ffd700;
+  -webkit-transform:rotateY(180deg);transform:rotateY(180deg)
+}
+.back .big-emoji{font-size:60px;margin-bottom:10px}
+.back .lucky-val{
+  font-size:56px;font-weight:bold;
+  background:linear-gradient(135deg,#ffd700,#ff6b35);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin:10px 0
+}
+.back .reward-name{font-size:18px;margin-bottom:4px;text-align:center}
+.back .reward-desc{font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:12px;text-align:center}
+.code-box{
+  background:rgba(255,255,255,0.1);border:1px dashed rgba(255,215,0,0.5);
+  border-radius:10px;padding:12px 20px;text-align:center;margin:8px 0
+}
+.code-box .cl{font-size:11px;color:rgba(255,255,255,0.5)}
+.code-box .cv{font-size:20px;letter-spacing:3px;font-weight:bold;color:#ffd700;margin-top:3px}
+.back .info{font-size:11px;color:rgba(255,255,255,0.5);text-align:center;margin-top:10px;line-height:1.6}
+.header{text-align:center;margin-bottom:5px}
+.header .from{font-size:14px;color:rgba(255,255,255,0.5)}
+.header .msg{font-size:15px;color:#ffd700;margin-top:4px;min-height:22px}
+.loading{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:999;font-size:16px
+}
+.loading .spinner{
+  width:36px;height:36px;border:3px solid rgba(255,255,255,0.1);
+  border-top:3px solid #ffd700;border-radius:50%;
+  -webkit-animation:spin 0.8s linear infinite;animation:spin 0.8s linear infinite;
+  margin-right:10px
+}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.error-box{
+  background:rgba(255,0,0,0.12);border:1px solid rgba(255,0,0,0.25);
+  border-radius:14px;padding:30px;text-align:center;max-width:340px
+}
+.error-box .ei{font-size:50px;margin-bottom:12px}
+.error-box h3{margin-bottom:8px;color:#ff6b6b;font-size:18px}
+.error-box p{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6}
+@-webkit-keyframes fall{
+  0%{-webkit-transform:translateY(0) rotate(0deg);opacity:1}
+  100%{-webkit-transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+.confetti{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  pointer-events:none;overflow:hidden;z-index:50
+}
+.confetti div{
+  position:absolute;width:8px;height:8px;border-radius:2px;
+  top:-20px;
+  -webkit-animation:fall 3s ease-in forwards;animation:fall 3s ease-in forwards
+}
+@media(max-width:360px){
+  .card-wrap{width:260px;height:370px}
+  .back .lucky-val{font-size:44px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <span>加载中...</span>
+</div>
+<div id="errorPage" class="hidden">
+  <div class="error-box">
+    <div class="ei">😕</div>
+    <h3>哎呀，卡片找不到了</h3>
+    <p>这张卡片可能已过期或不存在。<br>请联系发卡人确认。</p>
+    <p style="margin-top:12px;font-size:12px;color:rgba(255,255,255,0.3)" id="errDetail"></p>
+  </div>
+</div>
+
+<div id="mainPage" class="hidden">
+  <div class="header">
+    <div class="from" id="fromInfo">🦞 小龙虾餐厅 · 送给你</div>
+    <div class="msg" id="greeting">感谢您的光临，祝您用餐愉快！</div>
+  </div>
+  <div class="card-wrap" id="cardWrap">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face front">
+        <div class="big-emoji" id="frontEmoji">🦞</div>
+        <h2 id="frontName">小龙虾尝鲜卡</h2>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);text-align:center" id="frontDesc">点击拆开 · 揭晓幸运值</div>
+        <div class="tip">👆 轻触拆卡</div>
+      </div>
+      <div class="card-face back">
+        <div class="big-emoji" id="backEmoji">🦞</div>
+        <div class="reward-name" id="backName">小龙虾尝鲜卡</div>
+        <div class="reward-desc" id="backDesc">小龙虾单品8折券</div>
+        <div class="lucky-val" id="luckyVal">88</div>
+        <div class="code-box">
+          <div class="cl">核销码</div>
+          <div class="cv" id="codeText">LX-8806-5201</div>
+        </div>
+        <div class="info">🎉 到店出示核销码即可兑换</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var BASE = window.location.origin;
+var F = {}; // store demo data
+
+function $(id){return document.getElementById(id)}
+
+function showError(msg){
+  $('loading').classList.add('hidden');
+  $('mainPage').classList.add('hidden');
+  $('errorPage').classList.remove('hidden');
+  if(msg) $('errDetail').textContent = msg;
+}
+
+var _P = null; // URL params
+
+async function init(){
+  $('loading').classList.remove('hidden');
+  try{
+    _P = new URLSearchParams(window.location.search);
+    var gid = _P.get('gift_id') || 'demo';
+    
+    if(gid === 'demo'){
+      setupDemo();
+    } else {
+      // 真实绑卡：从API获取数据
+      try{
+        var resp = await fetch(BASE + '/api/bind/status?gift_id=' + gid);
+        if(!resp.ok) throw new Error('卡片不存在');
+        var data = await resp.json();
+        
+        // 检查是否已开卡
+        if(data.status === 'opened'){
+          $('frontEmoji').textContent = '🎫';
+          $('frontName').textContent = data.card_type;
+          $('frontDesc').textContent = '这张卡已被拆开过';
+          document.querySelector('.tip').textContent = '已开卡 ✅';
+          // 直接显示背面
+          $('cardInner').classList.add('flipped');
+          window._opened = true;
+        }
+        
+        F.emoji = '🦞'; F.name = data.card_type;
+        F.desc = ''; F.code = data.gift_id.slice(0,8).toUpperCase(); F.val = data.lucky_value || '??';
+        
+        $('frontEmoji').textContent = F.emoji;
+        $('frontName').textContent = F.name;
+        $('backEmoji').textContent = F.emoji;
+        $('backName').textContent = F.name;
+        $('backDesc').textContent = F.desc;
+        $('luckyVal').textContent = F.val;
+        $('codeText').textContent = 'LX-' + F.code;
+
+        // 记录开卡
+        F._giftId = gid;
+        F._opened = data.status === 'opened';
+        
+      } catch(apiErr) {
+        // API失败回退到demo
+        setupDemo();
+      }
+    }
+  }catch(e){
+    showError(e.message);
+    return;
+  }
+  $('loading').classList.add('hidden');
+  $('mainPage').classList.remove('hidden');
+}
+
+function setupDemo(){
+  var card = _P.get('card') || 'biaozhun';
+  var demoData = {
+    changxian: ['🦞','小龙虾尝鲜卡','单品8折券','LX-8806-5201',88],
+    biaozhun: ['🦞','小龙虾标准卡','兑换小龙虾1份','LX-2906-8888',66],
+    bawang:   ['🦞','小龙虾霸王卡','双人餐兑换','LX-5906-9999',92]
+  };
+  var data = demoData[card] || demoData.biaozhun;
+  F.emoji = data[0]; F.name = data[1];
+  F.desc = data[2]; F.code = data[3]; F.val = data[4];
+
+  $('frontEmoji').textContent = F.emoji;
+  $('frontName').textContent = F.name;
+  $('backEmoji').textContent = F.emoji;
+  $('backName').textContent = F.name;
+  $('backDesc').textContent = F.desc;
+  $('luckyVal').textContent = F.val;
+  $('codeText').textContent = F.code;
+}
+
+function flipCard(){
+  if(window._opened) return;
+  window._opened = true;
+  $('cardInner').classList.add('flipped');
+  if(F.val && parseInt(F.val) >= 70) launchConfetti();
+  
+  // 真实绑卡：通知后端已开卡
+  if(F._giftId && !F._opened){
+    fetch(BASE + '/api/gift/open?gift_id=' + F._giftId + '&user_id=scan')
+      .catch(function(){});
+  }
+}
+
+function launchConfetti(){
+  var c = document.createElement('div');
+  c.className = 'confetti';
+  var cols = ['#ffd700','#ff6b35','#ff4757','#2ed573','#1e90ff','#ff69b4'];
+  for(var i=0;i<50;i++){
+    var d = document.createElement('div');
+    var s = d.style;
+    s.left = Math.random()*100+'%';
+    s.background = cols[i%cols.length];
+    s.width = (4+Math.random()*8)+'px';
+    s.height = (4+Math.random()*8)+'px';
+    s.animationDuration = (2+Math.random()*2)+'s';
+    s.animationDelay = Math.random()*0.5+'s';
+    c.appendChild(d);
+  }
+  document.body.appendChild(c);
+  setTimeout(function(){c.remove()},5000);
+}
+
+// Support both click and touch
+$('cardWrap').addEventListener('click', flipCard);
+$('cardWrap').addEventListener('touchstart', function(e){
+  // prevent double-fire from click
+  if(window._touchFired) return;
+  window._touchFired = true;
+  setTimeout(function(){window._touchFired=false},300);
+  flipCard();
+});
+
+init();
+</script>
+</body>
+</html>

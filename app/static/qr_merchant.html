@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🦞 小龙虾绑卡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;
+  background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+  min-height:100vh;color:#fff;padding:20px;
+  display:flex;flex-direction:column;align-items:center
+}
+h1{font-size:20px;margin:16px 0 4px}
+.sub{color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:20px}
+.qr-grid{
+  display:flex;flex-direction:column;gap:16px;width:100%;max-width:400px
+}
+.qr-item{
+  background:rgba(255,255,255,0.08);
+  border-radius:16px;padding:20px;text-align:center;
+  border:1px solid rgba(255,255,255,0.1)
+}
+.qr-item .name{font-size:16px;margin-bottom:4px}
+.qr-item .price{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:12px}
+.qr-item img{width:200px;height:200px;border-radius:10px;background:#fff;padding:8px}
+.qr-item .hint{font-size:12px;color:rgba(255,215,0,0.6);margin-top:8px}
+.footer{margin-top:20px;font-size:11px;color:rgba(255,255,255,0.2);text-align:center}
+</style>
+</head>
+<body>
+<h1>🦞 小龙虾 · 扫码绑卡</h1>
+<p class="sub">选择卡种，客户微信扫码即可开卡</p>
+<div class="qr-grid">
+  <div class="qr-item">
+    <div class="name">🦞 小龙虾尝鲜卡</div>
+    <div class="price">¥9.9 · 单品8折券</div>
+    <img src="qr_xiaolongxia_changxian.png" alt="尝鲜卡二维码">
+    <div class="hint">📱 长按或截图发给客户扫码</div>
+  </div>
+  <div class="qr-item">
+    <div class="name">🦞 小龙虾标准卡</div>
+    <div class="price">¥29.9 · 兑换小龙虾1份</div>
+    <img src="qr_xiaolongxia_biaozhun.png" alt="标准卡二维码">
+    <div class="hint">📱 长按或截图发给客户扫码</div>
+  </div>
+  <div class="qr-item">
+    <div class="name">🦞 小龙虾霸王卡</div>
+    <div class="price">¥59.9 · 双人餐兑换</div>
+    <img src="qr_xiaolongxia_bawang.png" alt="霸王卡二维码">
+    <div class="hint">📱 长按或截图发给客户扫码</div>
+  </div>
+</div>
+<div class="footer">智享家AILuckyCards</div>
+</body>
+</html>

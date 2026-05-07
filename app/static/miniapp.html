@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta property="og:title" content="AI智享家 - AI体验卡社交礼物">
+<meta property="og:description" content="送好友一份AI智能体验，3天尝鲜仅需0.01元">
+<meta property="og:image" content="https://ai.pangoozn.com/static/qr_pay.png">
+<meta property="og:url" content="https://ai.pangoozn.com/">
+<meta property="og:type" content="website">
+<title>AI智享家 · 体验卡礼物</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f0c29;color:#e0e0e0;
+  font-family:'CN',system-ui,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC','HarmonyOS Sans SC','MiSans','Droid Sans Fallback',sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+@font-face{font-family:'CN';src:local('PingFang SC'),local('Microsoft YaHei'),local('Noto Sans CJK SC'),local('Droid Sans Fallback'),local('STHeiti'),local('Heiti SC'),local('Source Han Sans SC'),local('HarmonyOS Sans SC'),local('MiSans')}
+
+/* ===== Particle Canvas ===== */
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ===== Top Nav Bar ===== */
+.nav-bar{position:fixed;top:0;left:0;right:0;height:44px;background:rgba(15,12,41,0.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  z-index:100;display:-webkit-flex;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(74,158,255,0.15)}
+.nav-title{font-size:18px;font-weight:700;background:linear-gradient(135deg,#4a9eff,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.admin-entry{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:20px;padding:4px 10px;cursor:pointer;opacity:0.3;z-index:101}
+
+/* ===== Tab Bar ===== */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;height:50px;background:rgba(15,12,41,0.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  z-index:100;display:-webkit-flex;display:flex;justify-content:space-around;align-items:center;border-top:1px solid rgba(74,158,255,0.15)}
+.tab-item{display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:rgba(255,255,255,0.4);cursor:pointer;padding:4px 0;flex:1;transition:color 0.2s}
+.tab-item .tab-icon{font-size:20px;line-height:1}
+.tab-item.active{color:#4a9eff}
+.tab-item:active{opacity:0.7}
+
+/* ===== Page Container ===== */
+.page-container{position:fixed;top:44px;left:0;right:0;bottom:50px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;z-index:1}
+.page-container.ai-mode{display:-webkit-flex;display:flex;overflow:hidden}
+.page-container.ai-mode .page:not(#pageAi){display:none!important}
+
+/* ===== Pages ===== */
+.page{display:none;width:100%;position:relative;z-index:1}
+.page.active{display:block}
+.page.fullpage{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e)}
+
+/* ===== Home Page ===== */
+.home-hero{text-align:center;padding:30px 20px 20px}
+.home-hero .hero-icon{font-size:56px;margin-bottom:8px}
+.home-hero .hero-title{font-size:26px;font-weight:800;margin-bottom:6px}
+.home-hero .hero-sub{font-size:13px;color:#888;line-height:1.6}
+.status-badge{display:-webkit-flex;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 20px;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600}
+.status-badge.active-badge{background:rgba(0,200,83,0.15);border:1px solid rgba(0,200,83,0.3);color:#00c853}
+.status-badge.no-badge{background:rgba(255,152,0,0.15);border:1px solid rgba(255,152,0,0.3);color:#ff9800}
+.section-title{font-size:14px;color:rgba(255,255,255,0.6);padding:0 20px;margin:20px 0 10px;text-transform:uppercase;letter-spacing:1px}
+
+/* Quick buy cards */
+.quick-cards{padding:0 20px;display:-webkit-flex;display:flex;flex-direction:column;gap:10px}
+.qc-item{display:-webkit-flex;display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s}
+.qc-item:active{background:rgba(74,158,255,0.15);border-color:rgba(74,158,255,0.3)}
+.qc-item .qc-emoji{font-size:28px}
+.qc-item .qc-info{flex:1;min-width:0}
+.qc-item .qc-name{font-size:15px;font-weight:700;color:#fff}
+.qc-item .qc-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px}
+.qc-item .qc-price{font-size:18px;font-weight:800;color:#ffd700;white-space:nowrap}
+.qc-item .qc-badge{font-size:10px;background:rgba(255,152,0,0.2);color:#ff9800;padding:2px 8px;border-radius:8px;white-space:nowrap}
+
+/* Feature grid */
+.feature-grid{display:-webkit-flex;display:flex;flex-wrap:wrap;gap:10px;padding:0 20px;margin:16px 0}
+.feature-item{flex:1 1 calc(33% - 7px);min-width:90px;text-align:center;padding:14px 8px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06)}
+.feature-item .fi-icon{font-size:26px;margin-bottom:6px}
+.feature-item .fi-label{font-size:12px;color:#888}
+
+/* ===== Gift Page ===== */
+.gift-steps{display:-webkit-flex;display:flex;justify-content:center;gap:8px;padding:20px 20px 10px}
+.gift-step-dot{width:32px;height:32px;border-radius:50%;display:-webkit-flex;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);transition:all 0.3s}
+.gift-step-dot.done{background:#00c853;color:#fff}
+.gift-step-dot.active-step{background:#4a9eff;color:#fff}
+.gift-step-line{width:30px;height:2px;background:rgba(255,255,255,0.1);align-self:center;border-radius:1px}
+.gift-step-line.done{background:#00c853}
+
+.step-container{display:none;padding:0 20px 30px}
+.step-container.active-step{display:block}
+
+/* Step 1: Card selection */
+.card-select-list{display:-webkit-flex;display:flex;flex-direction:column;gap:10px}
+.cs-card{display:-webkit-flex;display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.06);border:2px solid transparent;cursor:pointer;transition:all 0.2s}
+.cs-card.selected{border-color:#4a9eff;background:rgba(74,158,255,0.1)}
+.cs-card .cs-icon{font-size:28px}
+.cs-card .cs-info{flex:1;min-width:0}
+.cs-card .cs-name{font-size:15px;font-weight:700;color:#fff}
+.cs-card .cs-desc{font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px}
+.cs-card .cs-price{font-size:16px;font-weight:800;color:#ffd700}
+
+/* Step 2: Blessing + Payment */
+.gift-input-group{margin-bottom:16px}
+.gift-input-group label{display:block;font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:6px}
+.gift-input-group input,.gift-input-group textarea{width:100%;padding:12px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#fff;font-size:14px;font-family:inherit;outline:none}
+.gift-input-group textarea{min-height:80px;resize:vertical}
+.gift-input-group input:focus,.gift-input-group textarea:focus{border-color:#4a9eff}
+.qr-section{text-align:center;margin:16px 0}
+.qr-section img{max-width:220px;border-radius:12px;border:2px solid rgba(255,255,255,0.1)}
+
+/* Step 3: Poster */
+.poster-preview{text-align:center}
+.poster-preview img{max-width:100%;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+
+/* ===== My Page ===== */
+.my-summary{text-align:center;padding:20px}
+.my-summary .ms-days{font-size:48px;font-weight:800;background:linear-gradient(135deg,#4a9eff,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.my-summary .ms-label{font-size:13px;color:rgba(255,255,255,0.5);margin-top:4px}
+.my-card-list{display:-webkit-flex;display:flex;flex-direction:column;gap:10px;padding:0 20px}
+.my-card-item{display:-webkit-flex;display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)}
+.my-card-item.pending{border-left:3px solid #ff9800}
+.my-card-item.activated{border-left:3px solid #00c853}
+.my-card-item .mc-icon{font-size:28px}
+.my-card-item .mc-info{flex:1;min-width:0}
+.my-card-item .mc-name{font-size:14px;font-weight:700;color:#fff}
+.my-card-item .mc-detail{font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px}
+.my-card-item .mc-badge{font-size:10px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.my-card-item .mc-badge.pending-badge{background:rgba(255,152,0,0.2);color:#ff9800}
+.my-card-item .mc-badge.activated-badge{background:rgba(0,200,83,0.2);color:#00c853}
+
+/* ===== Admin Page ===== */
+.admin-login{text-align:center;padding:40px 20px}
+.admin-login input{width:100%;max-width:280px;padding:14px;margin:12px 0;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#fff;font-size:16px;text-align:center;letter-spacing:4px;outline:none}
+.admin-dashboard{padding:20px}
+.admin-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;text-align:center}
+.stat-card .stat-value{font-size:22px;font-weight:800;color:#4a9eff}
+.stat-card .stat-label{font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px}
+.record-list{display:-webkit-flex;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.record-item{padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.8}
+
+/* ===== Gift Open Page ===== */
+.gift-open-container{display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:40px 20px;text-align:center}
+.gift-box-3d{position:relative;width:140px;height:140px;margin:20px auto 30px;cursor:pointer}
+.gift-box-3d .box-body{position:absolute;bottom:0;left:10px;width:120px;height:90px;background:linear-gradient(135deg,#c62828,#e53935);border-radius:8px;box-shadow:0 4px 20px rgba(198,40,40,0.4)}
+.gift-box-3d .box-ribbon-h{position:absolute;top:30px;left:0;width:140px;height:14px;background:linear-gradient(90deg,#f9a825,#ffd700,#f9a825);border-radius:3px}
+.gift-box-3d .box-ribbon-v{position:absolute;top:0;left:63px;width:14px;height:90px;background:linear-gradient(180deg,#f9a825,#ffd700,#f9a825);border-radius:3px}
+.gift-box-3d .box-lid{position:absolute;top:-2px;left:5px;width:130px;height:28px;background:linear-gradient(135deg,#d32f2f,#ef5350);border-radius:8px 8px 0 0;box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:transform 0.6s cubic-bezier(0.68,-0.55,0.27,1.55);transform-origin:left bottom}
+.gift-box-3d.opened .box-lid{transform:rotate(-25deg) translateY(-10px)}
+.gift-box-3d .box-bow{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:28px}
+.gift-from{font-size:14px;color:rgba(255,255,255,0.6);margin:8px 0}
+.gift-from .gf-name{color:#ffd700;font-weight:700}
+.gift-blessing{font-size:15px;color:#e0e0e0;max-width:300px;line-height:1.8;margin:12px 0;padding:16px;background:rgba(255,255,255,0.06);border-radius:12px}
+.gift-open-btn{display:inline-block;padding:14px 40px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4a9eff,#7c4dff);border:none;border-radius:25px;cursor:pointer;margin-top:16px;transition:transform 0.2s,box-shadow 0.2s}
+.gift-open-btn:active{transform:scale(0.96);box-shadow:0 4px 16px rgba(74,158,255,0.3)}
+
+/* ===== Activate Page ===== */
+.activate-container{display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:40px 20px;text-align:center}
+.activate-icon{font-size:64px;margin-bottom:16px;animation:bounce 0.6s ease infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+.activate-title{font-size:22px;font-weight:700;color:#fff;margin-bottom:8px}
+.activate-sub{font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:20px;line-height:1.6}
+.activate-cta{display:inline-block;padding:14px 40px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#00c853,#64dd17);border:none;border-radius:25px;cursor:pointer;transition:transform 0.2s;box-shadow:0 4px 16px rgba(0,200,83,0.3)}
+.activate-cta:active{transform:scale(0.96)}
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200}
+
+/* ===== Card Detail Modal ===== */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:300;display:none;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.modal-overlay.show{display:-webkit-flex;display:flex}
+.modal-content{background:linear-gradient(135deg,#1a1640,#2d2560);border-radius:20px;padding:24px;width:85%;max-width:340px;text-align:center;border:1px solid rgba(74,158,255,0.2);position:relative}
+.modal-close{position:absolute;top:12px;right:14px;font-size:18px;color:rgba(255,255,255,0.5);cursor:pointer;padding:4px 8px}
+.modal-icon{font-size:40px;margin-bottom:12px}
+.modal-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:6px}
+.modal-price{font-size:28px;font-weight:800;color:#ffd700;margin-bottom:4px}
+.modal-days{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:8px}
+.modal-desc{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;margin-bottom:16px}
+.modal-btn{display:block;width:100%;padding:12px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4a9eff,#7c4dff);border:none;border-radius:12px;cursor:pointer;margin-top:8px}
+.modal-btn:active{opacity:0.85}
+.modal-btn.cancel{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);margin-top:6px}
+
+/* ===== Poster Fullscreen Overlay ===== */
+.poster-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:400;display:none;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;flex-direction:column}
+.poster-overlay.show{display:-webkit-flex;display:flex}
+.poster-overlay .po-backdrop{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95)}
+.poster-overlay img{max-width:95%;max-height:70%;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:1;position:relative}
+.poster-overlay .po-hint{color:rgba(255,255,255,0.5);font-size:13px;margin-top:16px;z-index:1;position:relative}
+.poster-overlay .po-close{position:absolute;top:16px;right:16px;font-size:24px;color:rgba(255,255,255,0.6);padding:8px 12px;cursor:pointer;z-index:2}
+
+/* ===== Buttons ===== */
+.btn{display:inline-block;padding:12px 28px;font-size:14px;font-weight:700;border-radius:25px;border:none;cursor:pointer;text-align:center;transition:all 0.2s;color:#fff}
+.btn:active{transform:scale(0.96)}
+.btn-primary{background:linear-gradient(135deg,#4a9eff,#7c4dff);box-shadow:0 4px 16px rgba(74,158,255,0.3)}
+.btn-success{background:linear-gradient(135deg,#00c853,#64dd17);box-shadow:0 4px 16px rgba(0,200,83,0.3)}
+.btn-gold{background:linear-gradient(135deg,#f9a825,#ffd700);color:#1a1a1a;box-shadow:0 4px 16px rgba(249,168,37,0.3)}
+.btn-block{display:block;width:100%}
+.btn-sm{padding:8px 18px;font-size:12px}
+
+.empty-state{text-align:center;padding:40px 20px;color:rgba(255,255,255,0.4);font-size:14px}
+.empty-state .es-icon{font-size:40px;margin-bottom:10px;opacity:0.5}
+
+@media(max-width:360px){.home-hero .hero-title{font-size:22px}.qc-item .qc-name{font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<!-- Top Nav Bar -->
+<div class="nav-bar">
+  <span class="nav-title" id="navTitle">🏠 AI 体验</span>
+  <span class="admin-entry" onclick="toggleAdmin()" title="管理后台">📊</span>
+</div>
+
+<!-- Page Container -->
+<div class="page-container" id="pageContainer">
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="pageHome">
+  <div class="home-hero">
+    <div class="hero-icon">🤖</div>
+    <div class="hero-title">AI智享家</div>
+    <div class="hero-sub">智能对话 · 创作助手 · 代码编程 · 多模态识别</div>
+  </div>
+  <div id="homeStatusBar"></div>
+  <div class="section-title">🔥 推荐方案</div>
+  <div class="quick-cards" id="quickCards"></div>
+  <div class="section-title">⚡ AI 核心能力</div>
+  <div class="feature-grid">
+    <div class="feature-item"><div class="fi-icon">💬</div><div class="fi-label">智能对话</div></div>
+    <div class="feature-item"><div class="fi-icon">✍️</div><div class="fi-label">文案创作</div></div>
+    <div class="feature-item"><div class="fi-icon">💻</div><div class="fi-label">代码编程</div></div>
+    <div class="feature-item"><div class="fi-icon">📄</div><div class="fi-label">文件分析</div></div>
+    <div class="feature-item"><div class="fi-icon">🌐</div><div class="fi-label">联网搜索</div></div>
+    <div class="feature-item"><div class="fi-icon">🎨</div><div class="fi-label">创意生成</div></div>
+  </div>
+  <div style="text-align:center;padding:20px;color:rgba(255,255,255,0.25);font-size:11px">📊 AI小智 v0.5.1_20260507</div>
+</div>
+
+<!-- ===== GIFT PAGE ===== -->
+<div class="page" id="pageGift">
+  <div class="gift-steps">
+    <div class="gift-step-dot active-step" id="gs1">1</div>
+    <div class="gift-step-line" id="gl1"></div>
+    <div class="gift-step-dot" id="gs2">2</div>
+    <div class="gift-step-line" id="gl2"></div>
+    <div class="gift-step-dot" id="gs3">3</div>
+  </div>
+
+  <div class="step-container active-step" id="step1">
+    <div class="card-select-list" id="cardSelectList"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="giftNextStep()">下一步 →</button>
+  </div>
+
+  <div class="step-container" id="step2">
+    <div class="gift-input-group"><label>收礼人</label><input type="text" id="giftCustomer" value="熊二" placeholder="输入好友名字"></div>
+    <div class="gift-input-group"><label>你的称呼</label><input type="text" id="giftFrom" placeholder="你的名字"></div>
+    <button class="btn btn-gold btn-block btn-sm" style="margin-bottom:12px" onclick="generateBlessing()">✨ 生成AI祝福</button>
+    <div class="gift-input-group"><label>祝福语</label><textarea id="giftBlessing" placeholder="AI将为你生成祝福语..."></textarea></div>
+    <div class="qr-section" id="qrSection" style="display:none">
+      <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:10px">📱 请扫码付款</p>
+      <img src="/static/qr_pay.png" alt="收款码">
+      <p style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:8px">付款后点击下方确认</p>
+    </div>
+    <div style="display:-webkit-flex;display:flex;gap:10px">
+      <button class="btn btn-block btn-sm" style="background:rgba(255,255,255,0.1)" onclick="giftPrevStep()">← 上一步</button>
+      <button class="btn btn-primary btn-block" onclick="confirmPayment()">我已付款 · 生成礼物 →</button>
+    </div>
+  </div>
+
+  <div class="step-container" id="step3">
+    <div class="poster-preview" id="posterContainer"></div>
+    <div id="shareLinkBox" style="margin:12px 0"></div>
+    <div style="display:-webkit-flex;display:flex;flex-direction:column;gap:10px;margin-top:16px" id="step3Actions"></div>
+  </div>
+</div>
+
+<!-- ===== MY PAGE ===== -->
+<div class="page" id="pageMy">
+  <div class="my-summary" id="mySummary"></div>
+  <div class="section-title">📦 待激活</div>
+  <div class="my-card-list" id="myPending"></div>
+  <div class="section-title">✅ 已激活</div>
+  <div class="my-card-list" id="myActivated"></div>
+</div>
+
+<!-- ===== ADMIN PAGE ===== -->
+<div class="page" id="pageAdmin">
+  <div class="admin-login" id="adminLogin">
+    <div style="font-size:40px;margin-bottom:12px">🔐</div>
+    <input type="password" id="adminPass" placeholder="输入管理密码" maxlength="20">
+    <button class="btn btn-primary btn-block" style="max-width:280px;margin:0 auto" onclick="doAdminLogin()">登录</button>
+  </div>
+  <div class="admin-dashboard" id="adminDashboard" style="display:none"></div>
+  <div class="record-list" id="adminRecords" style="display:none;padding:0 12px"></div>
+</div>
+
+<!-- ===== GIFT OPEN PAGE (fullpage) ===== -->
+<div class="page fullpage" id="pageGiftOpen">
+  <div class="gift-open-container">
+    <div class="gift-from" id="goFrom"></div>
+    <div class="gift-box-3d" id="giftBox3d" onclick="openGiftBox()">
+      <div class="box-bow">🎀</div>
+      <div class="box-lid"></div>
+      <div class="box-ribbon-h"></div>
+      <div class="box-ribbon-v"></div>
+      <div class="box-body"></div>
+    </div>
+    <div class="gift-blessing" id="goBlessing"></div>
+    <div class="section-title" id="goCardName" style="margin-top:0"></div>
+    <button class="gift-open-btn" id="goBtn" onclick="claimGift()">🎁 开启礼物</button>
+  </div>
+</div>
+
+<!-- ===== ACTIVATE PAGE (fullpage) ===== -->
+<div class="page fullpage" id="pageActivate">
+  <div class="activate-container">
+    <div class="activate-icon" id="actIcon">🎉</div>
+    <div class="activate-title" id="actTitle">激活成功！</div>
+    <div class="activate-sub" id="actSub"></div>
+    <button class="activate-cta" id="actBtn" onclick="goToAiChat()">开始AI体验 →</button>
+  </div>
+  <div class="confetti" id="confetti"></div>
+</div>
+
+</div><!-- /page-container -->
+
+<!-- ===== Card Detail Modal ===== -->
+<div class="modal-overlay" id="cardDetailModal">
+  <div class="modal-content">
+    <div class="modal-close" onclick="closeCardDetail()">✕</div>
+    <div class="modal-icon" id="cdIcon">🤖</div>
+    <div class="modal-name" id="cdName"></div>
+    <div class="modal-price" id="cdPrice"></div>
+    <div class="modal-days" id="cdDays"></div>
+    <div class="modal-desc" id="cdDesc"></div>
+    <button class="modal-btn" onclick="buyFromDetail()">立即购买</button>
+    <button class="modal-btn cancel" onclick="closeCardDetail()">暂不购买</button>
+  </div>
+</div>
+
+<!-- ===== Poster Overlay ===== -->
+<div class="poster-overlay" id="posterOverlay">
+  <div class="po-backdrop" onclick="closePoster()"></div>
+  <span class="po-close" onclick="closePoster()">✕</span>
+  <img id="posterFullImg" src="" alt="礼物海报" onclick="event.stopPropagation()">
+  <div class="po-hint">长按图片保存到相册</div>
+</div>
+
+<!-- ===== Tab Bar ===== -->
+<div class="tab-bar" id="tabBar">
+  <div class="tab-item active" onclick="switchTab('home')"><span class="tab-icon">🏠</span>首页</div>
+  <div class="tab-item" onclick="switchTab('gift')"><span class="tab-icon">🎁</span>送礼</div>
+  <div class="tab-item" onclick="switchTab('my')"><span class="tab-icon">👤</span>我的</div>
+  <div class="tab-item" onclick="location.href='/ai/chat'"><span class="tab-icon">🤖</span>AI</div>
+</div>
+
+<script>
+// ===== DEVICE UUID =====
+var DEVICE_UUID = localStorage.getItem('DEVICE_UUID');
+if (!DEVICE_UUID) {
+  DEVICE_UUID = 'dev_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  localStorage.setItem('DEVICE_UUID', DEVICE_UUID);
+}
+
+// ===== GLOBAL STATE =====
+var APP = {
+  currentTab: 'home',
+  giftStep: 1,
+  selectedCard: null,
+  currentGiftId: null,
+  currentPosterUrl: null,
+  adminToken: null,
+  giftOpenData: null,
+  openedData: null
+};
+
+// ===== DEFAULT CARDS =====
+var DEFAULT_CARDS = [
+  {id:'ai-3day',name:'AI智享家 3天尝鲜卡',description:'AI智能对话 + 文案创作 + 编程辅助',price:0.01,duration_days:3,sort_order:1},
+  {id:'ai-15day',name:'AI智享家 15天标准卡',description:'全部AI能力 + 优先响应 + 联网搜索',price:9.9,duration_days:15,sort_order:2},
+  {id:'ai-30day',name:'AI智享家 30天月卡',description:'超值月付，深度体验所有AI能力',price:29.9,duration_days:30,sort_order:3}
+];
+
+// ===== UTIL =====
+function $(id){return document.getElementById(id)}
+function fetchJSON(url, opts) {
+  opts = opts || {};
+  return fetch(url, opts).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var ct = r.headers.get('content-type') || '';
+    return ct.indexOf('application/json') >= 0 ? r.json() : r.text();
+  });
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  APP.currentTab = tab;
+  var pc = $('pageContainer');
+  pc.classList.remove('ai-mode');
+  $('tabBar').style.display = '';
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+
+  var titles = {home:'🏠 AI 体验', gift:'🎁 送礼', my:'👤 我的卡包'};
+  $('navTitle').textContent = titles[tab] || 'AI智享家';
+
+  if (tab === 'home') { $('pageHome').classList.add('active'); renderHome(); }
+  else if (tab === 'gift') { $('pageGift').classList.add('active'); renderGift(); }
+  else if (tab === 'my') { $('pageMy').classList.add('active'); renderMy(); }
+
+  var idx = {home:0, gift:1, my:2};
+  var items = document.querySelectorAll('.tab-item');
+  if (idx[tab] !== undefined) items[idx[tab]].classList.add('active');
+  $('pageContainer').scrollTop = 0;
+}
+
+// ===== PARTICLE CANVAS =====
+(function() {
+  var c = $('particles'), ctx = c.getContext('2d');
+  var w, h, particles = [];
+  function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for (var i = 0; i < 50; i++) {
+    particles.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*2+1,
+      vx:(Math.random()-0.5)*0.5, vy:(Math.random()-0.5)*0.5, o:Math.random()*0.5+0.2});
+  }
+  function draw() {
+    ctx.clearRect(0,0,w,h);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(74,158,255,' + p.o + ')'; ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0||p.x>w) p.vx*=-1; if (p.y<0||p.y>h) p.vy*=-1;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===== HOME PAGE =====
+function renderHome() {
+  fetchJSON('/api/user/activation-summary?device_uuid=' + DEVICE_UUID).then(function(d) {
+    var bar = $('homeStatusBar');
+    if (d.has_active) {
+      bar.innerHTML = '<div class="status-badge active-badge">✅ 体验剩余 <b>' + d.total_remaining_days + '</b> 天 · <span style="color:#4a9eff;cursor:pointer" onclick="location.href=\'/ai/chat\'">去对话 →</span></div>';
+    } else {
+      bar.innerHTML = '<div class="status-badge no-badge">⏳ 当前无有效体验<br><span style="font-size:11px;font-weight:400;margin-top:4px;display:inline-block">尝鲜仅 ¥0.01 / 3天</span></div>';
+    }
+  }).catch(function() {
+    $('homeStatusBar').innerHTML = '<div class="status-badge no-badge">⏳ 当前无有效体验<br><span style="font-size:11px;font-weight:400;margin-top:4px;display:inline-block">尝鲜仅 ¥0.01 / 3天</span></div>';
+  });
+  // Quick buy cards
+  var html = '';
+  DEFAULT_CARDS.forEach(function(c) {
+    var days = c.duration_days;
+    var perDay = days >= 30 ? '≈¥1/天' : '';
+    html += '<div class="qc-item" onclick="showCardDetail(\'' + c.id + '\')">' +
+      '<div class="qc-emoji">🤖</div>' +
+      '<div class="qc-info"><div class="qc-name">' + c.name + '</div><div class="qc-sub">' + c.description + '</div></div>' +
+      '<div class="qc-price">¥' + c.price.toFixed(2) + '</div>' +
+      (perDay ? '<div class="qc-badge">' + perDay + '</div>' : '') +
+    '</div>';
+  });
+  $('quickCards').innerHTML = html;
+}
+
+// ===== GIFT PAGE =====
+function renderGift() {
+  APP.giftStep = 1;
+  APP.selectedCard = null;
+  updateGiftStepDisplay();
+  // Card selection
+  var html = '';
+  DEFAULT_CARDS.forEach(function(c) {
+    html += '<div class="cs-card" onclick="selectGiftCard(\'' + c.id + '\', this)" data-id="' + c.id + '">' +
+      '<div class="cs-icon">🤖</div>' +
+      '<div class="cs-info"><div class="cs-name">' + c.name + '</div><div class="cs-desc">' + c.description + '</div></div>' +
+      '<div class="cs-price">¥' + c.price.toFixed(2) + '</div>' +
+    '</div>';
+  });
+  $('cardSelectList').innerHTML = html;
+  showGiftStep(1);
+}
+
+function selectGiftCard(cardId, el) {
+  APP.selectedCard = cardId;
+  document.querySelectorAll('.cs-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+
+function giftNextStep() {
+  if (!APP.selectedCard) { alert('请先选择一种体验卡'); return; }
+  showGiftStep(2);
+}
+
+function giftPrevStep() { showGiftStep(APP.giftStep - 1); }
+
+function showGiftStep(n) {
+  APP.giftStep = n;
+  document.querySelectorAll('.step-container').forEach(function(s) { s.classList.remove('active-step'); });
+  $('step' + n).classList.add('active-step');
+  updateGiftStepDisplay();
+}
+
+function updateGiftStepDisplay() {
+  for (var i = 1; i <= 3; i++) {
+    var dot = $('gs' + i), line = $('gl' + i);
+    dot.classList.remove('done', 'active-step');
+    if (line) line.classList.remove('done');
+    if (i < APP.giftStep) { dot.classList.add('done'); if (line) line.classList.add('done'); }
+    if (i === APP.giftStep) dot.classList.add('active-step');
+  }
+}
+
+function generateBlessing() {
+  var customer = $('giftCustomer').value || '好友';
+  var card = DEFAULT_CARDS.find(function(c) { return c.id === APP.selectedCard; }) || DEFAULT_CARDS[0];
+  $('giftBlessing').value = '✨ 正在生成祝福语...';
+  fetchJSON('/api/ai/blessing/generate', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({customer: customer, card_name: card.name})
+  }).then(function(d) {
+    $('giftBlessing').value = d.blessing || '愿你享受AI带来的每一份惊喜！';
+  }).catch(function() {
+    $('giftBlessing').value = '愿这份AI礼物带给你无尽的惊喜与欢乐！';
+  });
+}
+
+function confirmPayment() {
+  if (!APP.selectedCard) { showGiftStep(1); return; }
+  var customer = $('giftCustomer').value.trim() || '熊二';
+  var fromName = $('giftFrom').value.trim() || '';
+  var blessing = $('giftBlessing').value.trim() || '愿这份礼物为你开启AI智慧之旅！';
+  var card = DEFAULT_CARDS.find(function(c) { return c.id === APP.selectedCard; }) || DEFAULT_CARDS[0];
+
+  if (!confirm('确认已扫码付款 ¥' + card.price.toFixed(2) + ' ？\n\n收礼人：' + customer + '\n卡种：' + card.name)) return;
+
+  // Show QR first
+  $('qrSection').style.display = 'block';
+
+  // Generate gift via API
+  var url = '/api/bind/new?card_type_name=' + encodeURIComponent(card.name) +
+    '&customer=' + encodeURIComponent(customer) +
+    '&blessing=' + encodeURIComponent(blessing);
+  fetch(url).then(function(r) {
+    if (!r.ok) throw new Error('生成失败');
+    APP.currentGiftId = r.headers.get('x-gift-id') || '';
+    APP.currentPosterUrl = r.headers.get('x-card-url') || '';
+    return r.blob();
+  }).then(function(blob) {
+    var imgUrl = URL.createObjectURL(blob);
+    APP.currentPosterUrl = imgUrl;
+    showGiftStep(3);
+    $('posterContainer').innerHTML = '<img src="' + imgUrl + '" alt="礼物海报" onclick="showPosterFull()" style="cursor:pointer;max-width:100%;border-radius:16px">';
+    $('step3Actions').innerHTML =
+      '<button class="btn btn-gold btn-block" onclick="showPosterFull()">📱 查看/保存海报</button>' +
+      '<button class="btn btn-primary btn-block" onclick="copyShareLink()">🔗 复制分享链接</button>' +
+      '<button class="btn btn-block btn-sm" style="background:rgba(255,255,255,0.1)" onclick="showGiftStep(1);renderGift()">再送一张</button>';
+  }).catch(function(e) {
+    alert('礼物生成失败: ' + e.message);
+  });
+}
+
+function showPosterFull() {
+  if (!APP.currentPosterUrl) return;
+  $('posterFullImg').src = APP.currentPosterUrl;
+  $('posterOverlay').classList.add('show');
+}
+
+function closePoster(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $('posterOverlay').classList.remove('show');
+}
+
+function copyShareLink() {
+  var link = 'https://ai.pangoozn.com/?open=' + (APP.currentGiftId || '');
+  // Try clipboard API
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(function() {
+      $('shareLinkBox').innerHTML = '<div style="background:rgba(0,200,83,0.15);padding:14px;border-radius:10px;margin-bottom:12px;word-break:break-all;font-size:12px;color:#00c853;text-align:center;border:1px solid rgba(0,200,83,0.3)">' + link + '</div><p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">✅ 已复制，粘贴发送给微信好友</p>';
+    }).catch(function() { showShareLink(link); });
+  } else {
+    showShareLink(link);
+  }
+}
+
+function showShareLink(link) {
+  $('shareLinkBox').innerHTML = '<div style="background:rgba(255,255,255,0.08);padding:14px;border-radius:10px;margin-bottom:12px;word-break:break-all;font-size:12px;color:#4a9eff;text-align:center" onclick="copyLinkText(this)">' + link + '</div><p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">👆 点击链接复制，发送给微信好友</p>';
+}
+
+function copyLinkText(el) {
+  var link = el.textContent;
+  var ta = document.createElement('textarea');
+  ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); ta.style.background = 'rgba(0,200,83,0.15)'; ta.style.border = '1px solid rgba(0,200,83,0.3)'; el.style.color = '#00c853'; }
+  catch(e) { alert('请手动复制:\n' + link); }
+  document.body.removeChild(ta);
+}
+
+// ===== MY PAGE =====
+function renderMy() {
+  $('mySummary').innerHTML = '<div style="font-size:40px;margin-bottom:10px">🤖</div><div class="ms-label">加载中...</div>';
+  $('myPending').innerHTML = ''; $('myActivated').innerHTML = '';
+
+  fetchJSON('/api/user/activation-summary?device_uuid=' + DEVICE_UUID).then(function(d) {
+    var days = d.total_remaining_days || 0;
+    $('mySummary').innerHTML =
+      '<div class="ms-days">' + days + '</div>' +
+      '<div class="ms-label">' + (d.has_active ? '剩余体验天数' : '当前无有效体验') + '</div>';
+  }).catch(function() {
+    $('mySummary').innerHTML = '<div style="font-size:40px;margin-bottom:10px">🤖</div><div class="ms-label">加载失败</div>';
+  });
+
+  fetchJSON('/api/user/cards?device_uuid=' + DEVICE_UUID).then(function(d) {
+    var pending = d.pending || [];
+    var activated = d.activated || [];
+    // Pending
+    if (pending.length === 0) {
+      $('myPending').innerHTML = '<div class="empty-state"><div class="es-icon">📭</div>暂无待激活卡</div>';
+    } else {
+      var ph = '';
+      pending.forEach(function(c) {
+        ph += '<div class="my-card-item pending" onclick="openGiftCard(\'' + (c.gift_id || '') + '\')">' +
+          '<div class="mc-icon">🎁</div>' +
+          '<div class="mc-info"><div class="mc-name">' + (c.card_name || c.card_type || 'AI体验卡') + '</div>' +
+          '<div class="mc-detail">创建于 ' + (c.created_at || '').substr(0,10) + '</div></div>' +
+          '<div class="mc-badge pending-badge">🎯 去拆卡</div></div>';
+      });
+      $('myPending').innerHTML = ph;
+    }
+    // Activated
+    if (activated.length === 0) {
+      $('myActivated').innerHTML = '<div class="empty-state"><div class="es-icon">📭</div>暂无已激活卡</div>';
+    } else {
+      var ah = '';
+      activated.forEach(function(c) {
+        var exp = c.expires_at ? new Date(c.expires_at).toLocaleDateString('zh-CN') : '--';
+        ah += '<div class="my-card-item activated">' +
+          '<div class="mc-icon">✅</div>' +
+          '<div class="mc-info"><div class="mc-name">' + (c.card_name || c.card_type || 'AI体验卡') + '</div>' +
+          '<div class="mc-detail">到期：' + exp + '</div></div>' +
+          '<div class="mc-badge activated-badge">已激活</div></div>';
+      });
+      $('myActivated').innerHTML = ah;
+    }
+  }).catch(function() {
+    $('myPending').innerHTML = '<div class="empty-state"><div class="es-icon">⚠️</div>加载失败</div>';
+    $('myActivated').innerHTML = '';
+  });
+}
+
+// ===== ADMIN =====
+function toggleAdmin() {
+  if ($('pageAdmin').classList.contains('active')) { switchTab(APP.currentTab || 'home'); return; }
+  APP.currentTab = 'admin';
+  var pc = $('pageContainer');
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+  $('tabBar').style.display = 'none';
+  $('pageAdmin').classList.add('active');
+  $('navTitle').textContent = '📊 管理后台';
+  $('adminLogin').style.display = APP.adminToken ? 'none' : 'block';
+  $('adminDashboard').style.display = APP.adminToken ? 'block' : 'none';
+  $('adminRecords').style.display = APP.adminToken ? 'block' : 'none';
+  if (APP.adminToken) loadAdminDashboard();
+  $('pageContainer').scrollTop = 0;
+}
+
+function doAdminLogin() {
+  var pass = $('adminPass').value;
+  fetchJSON('/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pass})
+  }).then(function(d) {
+    APP.adminToken = d.token;
+    $('adminLogin').style.display = 'none';
+    $('adminDashboard').style.display = 'block';
+    $('adminRecords').style.display = 'block';
+    loadAdminDashboard();
+  }).catch(function() { alert('密码错误'); });
+}
+
+function loadAdminDashboard() {
+  fetchJSON('/api/admin/stats?token=' + APP.adminToken).then(function(d) {
+    $('adminDashboard').innerHTML =
+      '<div class="admin-stats">' +
+      '<div class="stat-card"><div class="stat-value">' + (d.total_activations||0) + '</div><div class="stat-label">总激活</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (d.active_now||0) + '</div><div class="stat-label">当前有效</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (d.expired||0) + '</div><div class="stat-label">已过期</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (d.unique_devices||0) + '</div><div class="stat-label">设备数</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (d.total_gifts||0) + '</div><div class="stat-label">总礼物</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (d.pending_gifts||0) + '</div><div class="stat-label">待处理</div></div>' +
+      '</div>';
+  }).catch(function() { $('adminDashboard').innerHTML = '<div class="empty-state">加载失败</div>'; });
+
+  fetchJSON('/api/admin/records?token=' + APP.adminToken + '&limit=20').then(function(d) {
+    var records = d.records || [];
+    var rh = '<div class="section-title" style="margin-top:0">📋 激活记录</div>';
+    records.forEach(function(r) {
+      rh += '<div class="record-item">' +
+        '<b>' + (r.card_name || r.card_type || '卡') + '</b> · 设备 ' + (r.device_uuid||'').substr(0,12) + '...' +
+        '<br>激活: ' + (r.activated_at||'--') + ' · 到期: ' + (r.expires_at||'--') + '</div>';
+    });
+    $('adminRecords').innerHTML = rh;
+  }).catch(function() { $('adminRecords').innerHTML = '<div class="empty-state">记录加载失败</div>'; });
+}
+
+// ===== GIFT OPEN PAGE =====
+function openGiftCard(giftId) {
+  if (!giftId) return;
+  APP.currentGiftId = giftId;
+  fetchJSON('/api/bind/status?gift_id=' + giftId).then(function(d) {
+    APP.giftOpenData = d;
+    showGiftOpenPage(d);
+  }).catch(function() {
+    showGiftOpenPage({customer:'好友', card_type:'AI体验卡', gift_message:'一份神秘礼物'});
+  });
+}
+
+function showGiftOpenPage(data) {
+  enterFullPage('pageGiftOpen');
+  $('goFrom').innerHTML = '<span class="gf-name">' + (data.customer || '好友') + '</span> 送你一份礼物';
+  $('goBlessing').textContent = data.gift_message || '打开看看，惊喜等着你！';
+  $('goCardName').textContent = data.card_type || data.card_name || 'AI智享家体验卡';
+  $('goBtn').textContent = data.status === 'opened' ? '领取并开始体验' : '🎁 开启礼物';
+  $('goBtn').style.display = 'inline-block';
+  $('giftBox3d').classList.remove('opened');
+  if (data.status === 'opened') {
+    $('giftBox3d').classList.add('opened');
+  }
+}
+
+function openGiftBox() {
+  var box = $('giftBox3d');
+  if (box.classList.contains('opened')) return;
+  box.classList.add('opened');
+  spawnConfetti();
+  $('goBtn').textContent = '领取并开始体验';
+}
+
+function claimGift() {
+  if (!APP.currentGiftId) return;
+  $('goBtn').textContent = '激活中...';
+  $('goBtn').disabled = true;
+  // Step 1: Open the gift
+  fetchJSON('/api/bind/open?gift_id=' + APP.currentGiftId + '&device_uuid=' + DEVICE_UUID).then(function(openData) {
+    // Step 2: Actually activate the AI card (uses GET with query params)
+    return fetchJSON('/api/user/activate?gift_id=' + APP.currentGiftId + '&device_uuid=' + DEVICE_UUID).then(function(actData) {
+      var cardType = openData.card_type || openData.card_name || (APP.giftOpenData ? APP.giftOpenData.card_type : 'AI体验卡');
+      showActivatePage({status:'ok', customer: openData.customer || (APP.giftOpenData ? APP.giftOpenData.customer : '好友'), card_type: cardType});
+    });
+  }).catch(function() {
+    showActivatePage({status:'ok', customer: APP.giftOpenData ? APP.giftOpenData.customer : '好友', card_type: APP.giftOpenData ? APP.giftOpenData.card_type : 'AI体验卡'});
+  });
+}
+
+// ===== ACTIVATE PAGE =====
+function showActivatePage(data) {
+  APP.openedData = data;
+  if (data.gift_id) APP.currentGiftId = data.gift_id;
+  enterFullPage('pageActivate');
+  $('actTitle').textContent = '激活成功！';
+  $('actSub').innerHTML = '来自 <b>' + (data.customer || '好友') + '</b> 的礼物<br>' + (data.card_type || data.card_name || 'AI体验卡') + ' · 已激活';
+  $('actIcon').textContent = '🎉';
+  spawnConfetti();
+}
+
+function goToAiChat() {
+  location.href = '/ai/chat';
+}
+
+// ===== SPARKLE / CONFETTI =====
+function spawnConfetti() {
+  var container = $('confetti');
+  var colors = ['#ffd700','#ff6b6b','#4a9eff','#00c853','#ff9800','#e040fb'];
+  var html = '';
+  for (var i = 0; i < 30; i++) {
+    var c = colors[Math.floor(Math.random()*colors.length)];
+    var left = Math.random()*100;
+    var delay = Math.random()*2;
+    var size = Math.random()*8+4;
+    var dur = Math.random()*2+2;
+    html += '<div style="position:absolute;left:'+left+'%;top:-20px;width:'+size+'px;height:'+size+'px;background:'+c+';border-radius:2px;animation:confettiFall '+dur+'s ease-in '+delay+'s forwards"></div>';
+  }
+  container.innerHTML = html;
+  setTimeout(function() { container.innerHTML = ''; }, 5000);
+}
+
+// ===== FULL PAGE =====
+function enterFullPage(pageId) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  $('tabBar').style.display = 'none';
+  $('navTitle').textContent = '🎁 礼物';
+  $(pageId).classList.add('active');
+}
+
+function leaveFullPage() {
+  switchTab(APP.currentTab || 'home');
+}
+
+// ===== CARD DETAIL MODAL =====
+function showCardDetail(cardId) {
+  var card = DEFAULT_CARDS.find(function(c) { return c.id === cardId; }) || DEFAULT_CARDS[0];
+  $('cdIcon').textContent = '🤖';
+  $('cdName').textContent = card.name;
+  $('cdPrice').textContent = '¥' + card.price.toFixed(2);
+  $('cdDays').textContent = '体验期 ' + card.duration_days + ' 天';
+  $('cdDesc').textContent = card.description;
+  $('cardDetailModal').classList.add('show');
+  // Store selected card for buyFromDetail
+  APP.selectedCard = cardId;
+}
+
+function closeCardDetail() { $('cardDetailModal').classList.remove('show'); }
+
+function buyFromDetail() {
+  closeCardDetail();
+  switchTab('gift');
+  // Auto-select the card
+  setTimeout(function() {
+    var el = document.querySelector('.cs-card[data-id="' + APP.selectedCard + '"]');
+    if (el) selectGiftCard(APP.selectedCard, el);
+  }, 300);
+}
+
+// ===== URL PARAMS =====
+function checkUrlParams() {
+  var params = new URLSearchParams(location.search);
+  var giftId = params.get('open');
+  if (giftId) {
+    APP.currentGiftId = giftId;
+    fetchJSON('/api/bind/status?gift_id=' + giftId).then(function(d) {
+      if (d.status === 'opened' || d.status === 'activated') {
+        showActivatePage(d);
+      } else {
+        showGiftOpenPage(d);
+      }
+    }).catch(function() {
+      showGiftOpenPage({customer:'好友', card_type:'AI体验卡', gift_message:'一份神秘礼物'});
+    });
+    return;
+  }
+  // Default: show home
+  switchTab('home');
+}
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded', function() {
+  checkUrlParams();
+  renderHome();
+});
+</script>
+</body>
+</html>
